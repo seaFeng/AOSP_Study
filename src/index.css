@@ -1,1 +1,252 @@
 @import "tailwindcss";
+
+@theme {
+  --color-abyss: #0a0e13;
+  --color-pane: #0f151c;
+  --color-pane2: #131b24;
+  --color-edge: #1e2833;
+  --color-edge2: #2a3745;
+  --color-ink: #e3edf4;
+  --color-dim: #8fa1b3;
+  --color-faint: #5d6f80;
+  --color-droid: #3ddc84;
+  --color-droid2: #7be8ae;
+  --color-amber: #ffb454;
+  --color-cyan: #56c8d8;
+  --color-rose: #f07178;
+  --font-display: "Space Grotesk", "Noto Sans SC", sans-serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans SC", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-abyss);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(61, 220, 132, 0.28);
+  color: #eafff3;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0e13;
+}
+::-webkit-scrollbar-thumb {
+  background: #23303d;
+  border-radius: 8px;
+  border: 2px solid #0a0e13;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #33455a;
+}
+
+/* ---------- ambient layers ---------- */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(140, 170, 200, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 170, 200, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 30%, transparent 78%);
+}
+
+.noise-layer {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(10px, -22px, 0) rotate(4deg);
+  }
+}
+.glyph-float {
+  animation: drift 11s ease-in-out infinite;
+}
+
+/* ---------- marquee ticker ---------- */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 34s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ---------- scroll reveal ---------- */
+.rv {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 0.9, 0.3, 1),
+    transform 0.8s cubic-bezier(0.22, 0.9, 0.3, 1);
+  transition-delay: var(--rv-delay, 0ms);
+}
+.rv.rv-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* line-mask heading reveal */
+.mask-line {
+  display: block;
+  overflow: hidden;
+}
+.mask-line > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.85, 0.25, 1);
+  transition-delay: var(--rv-delay, 0ms);
+}
+.rv-in .mask-line > span,
+.mask-line.rv-in > span {
+  transform: translateY(0);
+}
+
+/* ---------- terminal ---------- */
+.term-caret {
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  vertical-align: text-bottom;
+  background: var(--color-droid);
+  animation: caret 1s steps(2) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes blinkdot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.live-dot {
+  animation: blinkdot 1.6s ease-in-out infinite;
+}
+
+/* ---------- boot flow ---------- */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(61, 220, 132, 0);
+  }
+}
+.boot-active-node {
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+
+/* ---------- progress ring ---------- */
+.ring-arc {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+/* ---------- misc ---------- */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.panel-in {
+  animation: panel-in 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+@keyframes barfill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.bar-fill {
+  transform-origin: left;
+  animation: barfill 1s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.35s ease;
+}
+.link-underline:hover {
+  background-size: 100% 1px;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rv,
+  .mask-line > span {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .marquee-track,
+  .glyph-float,
+  .term-caret,
+  .live-dot,
+  .boot-active-node {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+  }
+}
