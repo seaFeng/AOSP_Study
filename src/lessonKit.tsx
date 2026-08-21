@@ -248,6 +248,8 @@ export function LessonShell({
   checkKey,
   checks,
   chips,
+  kicker,
+  bigLabel,
   onClose,
   onNavigate,
   prev,
@@ -255,6 +257,8 @@ export function LessonShell({
   children,
 }: {
   stage: Stage;
+  kicker?: string;
+  bigLabel?: string;
   sections: readonly LessonSection[];
   checkKey: string;
   checks: readonly Check[];
@@ -345,7 +349,7 @@ export function LessonShell({
               <div className="min-w-0 flex-1">
                 <p className="font-mono text-[11px] tracking-[0.32em] text-droid uppercase mb-3">
                   <span className="text-faint mr-2">//</span>
-                  Stage {stage.no} · 完整章节已开放
+                  {kicker ?? `Stage ${stage.no} · 完整章节已开放`}
                 </p>
                 <div className="flex items-baseline gap-4">
                   <span
@@ -353,7 +357,7 @@ export function LessonShell({
                     style={{ WebkitTextStroke: "1.5px var(--color-edge2)" }}
                     aria-hidden
                   >
-                    {stage.no}
+                    {bigLabel ?? stage.no}
                   </span>
                   <div>
                     <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.9rem] font-bold text-ink tracking-tight leading-tight">
