@@ -3,13 +3,15 @@ import { SUBSYSTEMS, SubsystemIcon } from "../data";
 import { Chip, MaskHeading, Reveal } from "../lib";
 import { SubsystemBoot } from "../SubsystemBoot";
 import { SubsystemBinder } from "../SubsystemBinder";
+import { SubsystemFramework } from "../SubsystemFramework";
 
-const DEEP = new Set(["boot", "binder"]);
+const DEEP = new Set(["boot", "binder", "framework"]);
 
 export function Modules() {
   const [sel, setSel] = useState(0);
   const [bootOpen, setBootOpen] = useState(false);
   const [binderOpen, setBinderOpen] = useState(false);
+  const [frameworkOpen, setFrameworkOpen] = useState(false);
   const s = SUBSYSTEMS[sel];
   return (
     <section id="modules" className="relative z-10 scroll-mt-20">
@@ -98,9 +100,15 @@ export function Modules() {
                   ))}
                 </div>
 
-                {(s.id === "boot" || s.id === "binder") && (
+                {DEEP.has(s.id) && (
                   <button
-                    onClick={() => (s.id === "boot" ? setBootOpen(true) : setBinderOpen(true))}
+                    onClick={() =>
+                      s.id === "boot"
+                        ? setBootOpen(true)
+                        : s.id === "binder"
+                          ? setBinderOpen(true)
+                          : setFrameworkOpen(true)
+                    }
                     className="group mt-7 inline-flex items-center gap-2.5 self-start font-display font-bold text-[13.5px] px-5 py-3 rounded-lg bg-droid text-abyss hover:bg-droid2 transition-all duration-300 hover:-translate-y-[2px] hover:shadow-[0_16px_38px_-14px_rgba(61,220,132,0.45)]"
                   >
                     打开「{s.name}」完整深度章节
@@ -130,6 +138,7 @@ export function Modules() {
 
       {bootOpen && <SubsystemBoot onClose={() => setBootOpen(false)} />}
       {binderOpen && <SubsystemBinder onClose={() => setBinderOpen(false)} />}
+      {frameworkOpen && <SubsystemFramework onClose={() => setFrameworkOpen(false)} />}
     </section>
   );
 }
