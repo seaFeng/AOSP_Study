@@ -8,6 +8,7 @@ import { Lesson02 } from "../Lesson02";
 import { Lesson03 } from "../Lesson03";
 import { Lesson04 } from "../Lesson04";
 import { Lesson05 } from "../Lesson05";
+import { Lesson06 } from "../Lesson06";
 
 const TONE_TEXT: Record<string, string> = {
   green: "text-droid",
@@ -20,7 +21,7 @@ const TONE_BORDER: Record<string, string> = {
   cyan: "hover:border-cyan/50",
 };
 
-const READY = new Set(["s1", "s2", "s3", "s4", "s5"]);
+const READY = new Set(["s1", "s2", "s3", "s4", "s5", "s6"]);
 
 function LessonHost({
   stageId,
@@ -40,6 +41,7 @@ function LessonHost({
   if (stageId === "s3") return <Lesson03 onClose={onClose} onNavigate={onNavigate} prev={prev} next={next} />;
   if (stageId === "s4") return <Lesson04 onClose={onClose} onNavigate={onNavigate} prev={prev} next={next} />;
   if (stageId === "s5") return <Lesson05 onClose={onClose} onNavigate={onNavigate} prev={prev} next={next} />;
+  if (stageId === "s6") return <Lesson06 onClose={onClose} onNavigate={onNavigate} prev={prev} />;
   return <LessonPreview stage={stage} onClose={onClose} onNavigate={onNavigate} prev={prev} next={next} />;
 }
 
