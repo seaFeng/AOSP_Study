@@ -2,10 +2,14 @@ import { useState } from "react";
 import { SUBSYSTEMS, SubsystemIcon } from "../data";
 import { Chip, MaskHeading, Reveal } from "../lib";
 import { SubsystemBoot } from "../SubsystemBoot";
+import { SubsystemBinder } from "../SubsystemBinder";
+
+const DEEP = new Set(["boot", "binder"]);
 
 export function Modules() {
   const [sel, setSel] = useState(0);
   const [bootOpen, setBootOpen] = useState(false);
+  const [binderOpen, setBinderOpen] = useState(false);
   const s = SUBSYSTEMS[sel];
   return (
     <section id="modules" className="relative z-10 scroll-mt-20">
@@ -48,10 +52,10 @@ export function Modules() {
                     </span>
                     <span
                       className={`hidden lg:block ml-auto font-mono text-[10px] shrink-0 ${
-                        m.id === "boot" ? "text-amber" : "text-faint"
+                        DEEP.has(m.id) ? "text-amber" : "text-faint"
                       }`}
                     >
-                      {m.id === "boot" ? "完整章节" : `0${i + 1}`}
+                      {DEEP.has(m.id) ? "完整章节" : `0${i + 1}`}
                     </span>
                   </button>
                 ))}
@@ -94,12 +98,12 @@ export function Modules() {
                   ))}
                 </div>
 
-                {s.id === "boot" && (
+                {(s.id === "boot" || s.id === "binder") && (
                   <button
-                    onClick={() => setBootOpen(true)}
+                    onClick={() => (s.id === "boot" ? setBootOpen(true) : setBinderOpen(true))}
                     className="group mt-7 inline-flex items-center gap-2.5 self-start font-display font-bold text-[13.5px] px-5 py-3 rounded-lg bg-droid text-abyss hover:bg-droid2 transition-all duration-300 hover:-translate-y-[2px] hover:shadow-[0_16px_38px_-14px_rgba(61,220,132,0.45)]"
                   >
-                    打开「启动系统」完整深度章节
+                    打开「{s.name}」完整深度章节
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
                       <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -125,6 +129,7 @@ export function Modules() {
       </div>
 
       {bootOpen && <SubsystemBoot onClose={() => setBootOpen(false)} />}
+      {binderOpen && <SubsystemBinder onClose={() => setBinderOpen(false)} />}
     </section>
   );
 }
