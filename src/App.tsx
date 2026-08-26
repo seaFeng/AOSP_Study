@@ -10,6 +10,7 @@ import { ProgressQuiz } from "./components/ProgressQuiz";
 import { GlossaryResources } from "./components/GlossaryResources";
 import { RepoPage } from "./components/RepoPage";
 import { FlaggingPage } from "./components/FlaggingPage";
+import { ArchitecturePage } from "./components/ArchitecturePage";
 
 export default function App() {
   const route = useHashRoute();
@@ -45,6 +46,16 @@ export default function App() {
       <>
         <ScrollProgress />
         <FlaggingPage />
+        <Footer />
+      </>
+    );
+  }
+
+  if (route === "architecture") {
+    return (
+      <>
+        <ScrollProgress />
+        <ArchitecturePage />
         <Footer />
       </>
     );
