@@ -23,15 +23,7 @@ const TONE_BORDER: Record<string, string> = {
 
 const READY = new Set(["s1", "s2", "s3", "s4", "s5", "s6"]);
 
-function LessonHost({
-  stageId,
-  onClose,
-  onNavigate,
-}: {
-  stageId: string;
-  onClose: () => void;
-  onNavigate: (id: string) => void;
-}) {
+function LessonHost({ stageId, onClose, onNavigate }: { stageId: string; onClose: () => void; onNavigate: (id: string) => void }) {
   const idx = STAGES.findIndex((s) => s.id === stageId);
   const stage = STAGES[idx] ?? STAGES[0];
   const prev: Stage | undefined = STAGES[idx - 1];
@@ -52,7 +44,6 @@ export function Path() {
     <section id="path" className="relative z-10 scroll-mt-20">
       <div className="mx-auto max-w-7xl px-5 lg:px-8 py-24 lg:py-28">
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-start">
-          {/* sticky intro */}
           <div className="lg:sticky lg:top-28">
             <MaskHeading
               kicker="01 · Learning Path"
@@ -78,27 +69,16 @@ export function Path() {
               >
                 <span className="font-display font-bold text-lg text-droid">▶</span>
                 <span>
-                  <span className="block font-display font-bold text-[15px] text-ink leading-tight">
-                    从阶段 01「环境与全局观」开始
-                  </span>
-                  <span className="block mt-0.5 font-mono text-[11px] text-dim">
-                    01 · 02 完整章节已开放 · 含验收清单与排障手册
-                  </span>
+                  <span className="block font-display font-bold text-[15px] text-ink leading-tight">从阶段 01「环境与全局观」开始</span>
+                  <span className="block mt-0.5 font-mono text-[11px] text-dim">完整章节已开放 · 含验收清单与排障手册</span>
                 </span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="ml-2 text-droid transition-transform duration-300 group-hover:translate-x-1"
-                >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="ml-2 text-droid transition-transform duration-300 group-hover:translate-x-1">
                   <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
             </Reveal>
           </div>
 
-          {/* stage cards */}
           <div className="space-y-5">
             {STAGES.map((s, i) => {
               const ready = READY.has(s.id);
@@ -115,14 +95,10 @@ export function Path() {
                         setOpenStage(s.id);
                       }
                     }}
-                    className={`group relative rounded-lg border border-edge bg-pane/80 p-6 sm:p-7 cursor-pointer outline-none transition-all duration-500 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-droid/60 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] ${TONE_BORDER[s.tone]} ${
-                      ready ? "border-droid/25" : ""
-                    }`}
+                    className={`group relative rounded-lg border border-edge bg-pane/80 p-6 sm:p-7 cursor-pointer outline-none transition-all duration-500 hover:-translate-y-1 focus-visible:ring-2 focus-visible:ring-droid/60 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] ${TONE_BORDER[s.tone]} ${ready ? "border-droid/25" : ""}`}
                   >
                     <div className="flex items-start gap-5">
-                      <span
-                        className={`font-display font-bold text-4xl sm:text-5xl leading-none ${TONE_TEXT[s.tone]} opacity-90 select-none transition-transform duration-500 group-hover:scale-110 origin-left`}
-                      >
+                      <span className={`font-display font-bold text-4xl sm:text-5xl leading-none ${TONE_TEXT[s.tone]} opacity-90 select-none transition-transform duration-500 group-hover:scale-110 origin-left`}>
                         {s.no}
                       </span>
                       <div className="min-w-0 flex-1">
@@ -152,13 +128,7 @@ export function Path() {
                             <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[11px] text-droid">
                               <span className="live-dot inline-block w-1.5 h-1.5 rounded-full bg-droid" />
                               详情已开放
-                              <svg
-                                width="12"
-                                height="12"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                className="transition-transform duration-300 group-hover:translate-x-1"
-                              >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
                                 <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                               </svg>
                             </span>
@@ -168,11 +138,7 @@ export function Path() {
                         </div>
                       </div>
                     </div>
-                    <span
-                      className={`absolute left-0 top-6 bottom-6 w-[3px] rounded-full ${
-                        s.tone === "green" ? "bg-droid/25" : s.tone === "amber" ? "bg-amber/25" : "bg-cyan/25"
-                      }`}
-                    />
+                    <span className={`absolute left-0 top-6 bottom-6 w-[3px] rounded-full ${s.tone === "green" ? "bg-droid/25" : s.tone === "amber" ? "bg-amber/25" : "bg-cyan/25"}`} />
                   </article>
                 </Reveal>
               );

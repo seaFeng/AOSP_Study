@@ -50,7 +50,7 @@ function Tracker() {
         </div>
       </div>
       <ul className="mt-6 space-y-2">
-        {MILESTONES.map((m, i) => {
+        {MILESTONES.map((m) => {
           const on = !!done[m.id];
           return (
             <li key={m.id}>
@@ -61,24 +61,12 @@ function Tracker() {
                   on ? "border-droid/35 bg-droid/[0.06]" : "border-edge bg-abyss/40 hover:border-edge2 hover:-translate-y-[1px]"
                 }`}
               >
-                <span
-                  className={`w-[17px] h-[17px] rounded border flex items-center justify-center shrink-0 transition-all duration-300 ${
-                    on ? "bg-droid border-droid" : "border-edge2 bg-pane"
-                  }`}
-                >
-                  <svg
-                    width="10"
-                    height="10"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    className={`text-abyss transition-all duration-300 ${on ? "opacity-100 scale-100" : "opacity-0 scale-50"}`}
-                  >
+                <span className={`w-[17px] h-[17px] rounded border flex items-center justify-center shrink-0 transition-all duration-300 ${on ? "bg-droid border-droid" : "border-edge2 bg-pane"}`}>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" className={`text-abyss transition-all duration-300 ${on ? "opacity-100 scale-100" : "opacity-0 scale-50"}`}>
                     <path d="M4 12.5 9.5 18 20 6.5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
-                <span className={`flex-1 text-[13px] transition-colors duration-300 ${on ? "text-droid2 line-through decoration-droid/40" : "text-ink"}`}>
-                  {m.text}
-                </span>
+                <span className={`flex-1 text-[13px] transition-colors duration-300 ${on ? "text-droid2 line-through decoration-droid/40" : "text-ink"}`}>{m.text}</span>
                 <span className="font-mono text-[10px] text-faint shrink-0">S{m.stage}</span>
               </button>
             </li>
@@ -102,9 +90,7 @@ function Quiz() {
         <h3 className="font-display font-bold text-lg text-ink">随堂六问</h3>
         <span className="ml-auto font-mono text-[11px] text-faint">
           {submitted ? (
-            <span className={score >= 5 ? "text-droid" : score >= 3 ? "text-amber" : "text-rose"}>
-              得分 {score} / {QUIZ.length}
-            </span>
+            <span className={score >= 5 ? "text-droid" : score >= 3 ? "text-amber" : "text-rose"}>得分 {score} / {QUIZ.length}</span>
           ) : (
             `已答 ${answered} / ${QUIZ.length}`
           )}
@@ -139,11 +125,7 @@ function Quiz() {
                 );
               })}
             </div>
-            {submitted && (
-              <p className="panel-in mt-2.5 text-[12px] leading-relaxed text-dim border-l-2 border-cyan/40 pl-3">
-                {q.why}
-              </p>
-            )}
+            {submitted && <p className="panel-in mt-2.5 text-[12px] leading-relaxed text-dim border-l-2 border-cyan/40 pl-3">{q.why}</p>}
           </div>
         ))}
       </div>
@@ -168,9 +150,7 @@ function Quiz() {
             重新作答
           </button>
         )}
-        {!submitted && answered < QUIZ.length && (
-          <span className="font-mono text-[11px] text-faint">全部作答后可提交</span>
-        )}
+        {!submitted && answered < QUIZ.length && <span className="font-mono text-[11px] text-faint">全部作答后可提交</span>}
         {submitted && score === QUIZ.length && <Chip tone="green">全对！可以去阶段 02 继续了</Chip>}
       </div>
     </div>
@@ -182,7 +162,7 @@ export function ProgressQuiz() {
     <section id="progress" className="relative z-10 scroll-mt-20">
       <div className="mx-auto max-w-7xl px-5 lg:px-8 py-24 lg:py-28">
         <MaskHeading
-          kicker="05 · Progress & Quiz"
+          kicker="06 · Progress & Quiz"
           title="进度自己记，理解自己测"
           desc="十五个里程碑对应六个阶段的硬核产出，勾选即存入本地；六道题检验你对启动与系统的直觉——全对再往下走。"
         />

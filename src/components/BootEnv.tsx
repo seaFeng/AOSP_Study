@@ -22,11 +22,8 @@ function BootPlayer() {
   return (
     <Reveal delay={100}>
       <div className="rounded-xl border border-edge bg-pane/70 overflow-hidden">
-        {/* controls */}
         <div className="flex flex-wrap items-center gap-3 px-5 sm:px-7 h-14 border-b border-edge bg-pane2/50">
-          <span className="font-mono text-[11.5px] text-dim">
-            <span className="text-droid">$</span> boot --watch
-          </span>
+          <span className="font-mono text-[11.5px] text-dim"><span className="text-droid">$</span> boot --watch</span>
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => setCur((c) => Math.max(0, c - 1))}
@@ -34,9 +31,7 @@ function BootPlayer() {
               className="w-8 h-8 rounded border border-edge flex items-center justify-center text-faint hover:text-ink hover:border-edge2 disabled:opacity-30 disabled:pointer-events-none transition-colors duration-200"
               aria-label="上一阶段"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             <button
               onClick={() => {
@@ -50,15 +45,10 @@ function BootPlayer() {
               className="font-mono text-[11.5px] px-3.5 py-1.5 rounded border border-droid/40 bg-droid/[0.08] text-droid hover:bg-droid/[0.15] transition-colors duration-200 flex items-center gap-1.5"
             >
               {playing ? (
-                <>
-                  <span className="live-dot inline-block w-1.5 h-1.5 rounded-full bg-droid" />
-                  运行中…
-                </>
+                <><span className="live-dot inline-block w-1.5 h-1.5 rounded-full bg-droid" />运行中…</>
               ) : (
                 <>
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M7 4.5v15l13-7.5L7 4.5Z" />
-                  </svg>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5L7 4.5Z" /></svg>
                   {cur === BOOT_STAGES.length - 1 ? "重放" : "播放开机"}
                 </>
               )}
@@ -69,14 +59,11 @@ function BootPlayer() {
               className="w-8 h-8 rounded border border-edge flex items-center justify-center text-faint hover:text-ink hover:border-edge2 disabled:opacity-30 disabled:pointer-events-none transition-colors duration-200"
               aria-label="下一阶段"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
-                <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
         </div>
 
-        {/* nodes */}
         <div className="px-5 sm:px-7 pt-7">
           <ol className="flex items-center gap-1.5 overflow-x-auto pb-2" role="tablist" aria-label="启动阶段">
             {BOOT_STAGES.map((b, i) => {
@@ -86,10 +73,7 @@ function BootPlayer() {
                   <button
                     role="tab"
                     aria-selected={state === "now"}
-                    onClick={() => {
-                      setPlaying(false);
-                      setCur(i);
-                    }}
+                    onClick={() => { setPlaying(false); setCur(i); }}
                     className={`flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[11px] transition-all duration-300 whitespace-nowrap ${
                       state === "past"
                         ? "border-droid/40 bg-droid/[0.08] text-droid"
@@ -101,16 +85,13 @@ function BootPlayer() {
                     <span className={`w-1.5 h-1.5 rounded-full ${state === "past" ? "bg-droid" : state === "now" ? "bg-droid2" : "bg-edge2"}`} />
                     {b.name}
                   </button>
-                  {i < BOOT_STAGES.length - 1 && (
-                    <span className={`h-px w-4 sm:w-6 transition-colors duration-300 ${i < cur ? "bg-droid/60" : "bg-edge"}`} aria-hidden />
-                  )}
+                  {i < BOOT_STAGES.length - 1 && <span className={`h-px w-4 sm:w-6 transition-colors duration-300 ${i < cur ? "bg-droid/60" : "bg-edge"}`} aria-hidden />}
                 </li>
               );
             })}
           </ol>
         </div>
 
-        {/* detail */}
         <div key={cur} className="panel-in px-5 sm:px-7 py-7 grid sm:grid-cols-[1fr_220px] gap-6">
           <div>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -121,9 +102,7 @@ function BootPlayer() {
             <ul className="mt-3.5 space-y-2">
               {s.points.map((p) => (
                 <li key={p} className="flex gap-3 text-[13.5px] leading-relaxed text-dim">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="mt-[3px] shrink-0 text-droid">
-                    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className="mt-[3px] shrink-0 text-droid"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   {p}
                 </li>
               ))}
@@ -133,19 +112,12 @@ function BootPlayer() {
             <p className="font-mono text-[10.5px] tracking-[0.22em] text-faint uppercase mb-2.5">当前进度</p>
             <div className="flex items-center gap-3">
               <div className="flex-1 h-[6px] rounded-full bg-edge overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-droid transition-all duration-700 ease-out"
-                  style={{ width: `${((cur + 1) / BOOT_STAGES.length) * 100}%` }}
-                />
+                <div className="h-full rounded-full bg-droid transition-all duration-700 ease-out" style={{ width: `${((cur + 1) / BOOT_STAGES.length) * 100}%` }} />
               </div>
-              <span className="font-mono text-[11px] text-dim shrink-0">
-                {cur + 1}/{BOOT_STAGES.length}
-              </span>
+              <span className="font-mono text-[11px] text-dim shrink-0">{cur + 1}/{BOOT_STAGES.length}</span>
             </div>
             <p className="mt-3 text-[12px] leading-relaxed text-faint">
-              {cur === BOOT_STAGES.length - 1
-                ? "桌面出现——整条启动链跑通了。去第二章把每一步的源码读透。"
-                : "点击节点可跳转；第二章有完整的源码级讲解。"}
+              {cur === BOOT_STAGES.length - 1 ? "桌面出现——整条启动链跑通了。去第二章把每一步的源码读透。" : "点击节点可跳转；第二章有完整的源码级讲解。"}
             </p>
           </div>
         </div>

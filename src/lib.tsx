@@ -4,9 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 
 export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState<boolean>(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false
+    typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false
   );
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,6 +13,64 @@ export function useReducedMotion(): boolean {
     return () => mq.removeEventListener("change", onChange);
   }, []);
   return reduced;
+}
+
+/* ---------- theme (跨实例同步的迷你 store) ---------- */
+
+export type ThemeMode = "dark" | "light";
+const THEME_KEY = "aosp-theme";
+let themeListeners: ((t: ThemeMode) => void)[] = [];
+
+function readStoredTheme(): ThemeMode {
+  try {
+    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+export function useTheme() {
+  const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* ignore */
+    }
+    themeListeners.forEach((l) => l(theme));
+  }, [theme]);
+  useEffect(() => {
+    const l = (t: ThemeMode) => setTheme(t);
+    themeListeners.push(l);
+    return () => {
+      themeListeners = themeListeners.filter((x) => x !== l);
+    };
+  }, []);
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  return { theme, toggleTheme };
+}
+
+/* ---------- hash 路由 ---------- */
+
+export type Route = "home" | "repo" | "flagging" | "architecture";
+
+export function parseRoute(): Route {
+  const seg = window.location.hash.replace(/^#\/?/, "").split(/[?#]/)[0];
+  if (seg === "repo") return "repo";
+  if (seg === "flagging") return "flagging";
+  if (seg === "architecture") return "architecture";
+  return "home";
+}
+
+export function useHashRoute(): Route {
+  const [route, setRoute] = useState<Route>(() => parseRoute());
+  useEffect(() => {
+    const onHash = () => setRoute(parseRoute());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  return route;
 }
 
 export function useInView<T extends Element>(threshold = 0.15) {
@@ -81,27 +137,13 @@ export function Reveal({
 }) {
   const [ref, inView] = useInView<HTMLDivElement>();
   return (
-    <Tag
-      ref={ref as React.Ref<never>}
-      className={`rv ${inView ? "rv-in" : ""} ${className}`}
-      style={{ ["--rv-delay" as string]: `${delay}ms` }}
-    >
+    <Tag ref={ref as React.Ref<never>} className={`rv ${inView ? "rv-in" : ""} ${className}`} style={{ ["--rv-delay" as string]: `${delay}ms` }}>
       {children}
     </Tag>
   );
 }
 
-export function MaskHeading({
-  kicker,
-  title,
-  desc,
-  className = "",
-}: {
-  kicker: string;
-  title: string;
-  desc?: string;
-  className?: string;
-}) {
+export function MaskHeading({ kicker, title, desc, className = "" }: { kicker: string; title: string; desc?: string; className?: string }) {
   const [ref, inView] = useInView<HTMLDivElement>();
   return (
     <div ref={ref} className={`${inView ? "rv-in" : ""} ${className}`}>
@@ -114,9 +156,7 @@ export function MaskHeading({
       </h2>
       {desc && (
         <p
-          className={`mt-5 max-w-2xl text-[15px] leading-relaxed text-dim transition-all duration-700 ${
-            inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-          }`}
+          className={`mt-5 max-w-2xl text-[15px] leading-relaxed text-dim transition-all duration-700 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}
           style={{ transitionDelay: "250ms" }}
         >
           {desc}
@@ -126,15 +166,7 @@ export function MaskHeading({
   );
 }
 
-export function CodeBlock({
-  title,
-  code,
-  note,
-}: {
-  title: string;
-  code: string;
-  note?: string;
-}) {
+export function CodeBlock({ title, code, note }: { title: string; code: string; note?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -177,9 +209,7 @@ export function CodeBlock({
           )}
         </button>
       </div>
-      <pre className="p-4 overflow-x-auto font-mono text-[12.5px] leading-[1.85] text-[#b8c9d9]">
-        {code}
-      </pre>
+      <pre className="p-4 overflow-x-auto font-mono text-[12.5px] leading-[1.85] text-[color:var(--c-codetext)]">{code}</pre>
       {note && (
         <p className="px-4 pb-4 -mt-1 font-mono text-[11px] text-faint leading-relaxed">
           <span className="text-amber">#</span> {note}
@@ -196,9 +226,5 @@ export function Chip({ children, tone = "green" }: { children: React.ReactNode; 
     cyan: "text-cyan border-cyan/30 bg-cyan/8",
     plain: "text-dim border-edge bg-pane2",
   };
-  return (
-    <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] leading-5 ${tones[tone]}`}>
-      {children}
-    </span>
-  );
+  return <span className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[11px] leading-5 ${tones[tone]}`}>{children}</span>;
 }

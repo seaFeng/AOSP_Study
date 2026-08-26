@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { STAGES } from "./data";
+import type { Stage } from "./data";
 import type { Check, Faq, LessonSection } from "./lessonKit";
 import { Callout, Checklist, FaqList, LessonShell, SectionHead, SpecTable } from "./lessonKit";
 import { Chip, CodeBlock } from "./lib";
-
-/* ================= data ================= */
 
 const SECTIONS: LessonSection[] = [
   { id: "l1-objectives", no: "1.1", title: "学习目标" },
@@ -50,156 +49,34 @@ const IMAGES = [
 type DirEntry = { dir: string; role: string; hot?: boolean; stage: string; detail: string; lives: string[] };
 
 const DIRS: DirEntry[] = [
-  {
-    dir: "frameworks/",
-    role: "⭐ 框架层",
-    hot: true,
-    stage: "03",
-    detail:
-      "整个系统的心脏：AMS / WMS / PMS 等系统服务运行在 base/services，应用调用的 Java API 层在 base/core。读 AOSP 的多数时间都会停在这里。",
-    lives: ["frameworks/base/services/", "frameworks/base/core/", "frameworks/native/"],
-  },
-  {
-    dir: "system/",
-    role: "原生系统",
-    stage: "02",
-    detail: "C++ 世界的第一现场：init 进程、logd、vold、SELinux 策略。开机后内核拉起的第一个用户态进程就出自这里。",
-    lives: ["system/core/init/", "system/logging/logd/", "system/sepolicy/"],
-  },
-  {
-    dir: "art/",
-    role: "ART 运行时",
-    stage: "05",
-    detail: "5.0 起取代 Dalvik：dex2oat 做 AOT 编译，JIT + Profile 引导优化，GC 与线程模型都在这里实现。",
-    lives: ["art/runtime/", "art/compiler/", "art/dex2oat/"],
-  },
-  {
-    dir: "bionic/",
-    role: "C 库与链接器",
-    stage: "05",
-    detail: "Android 自研的 libc / libm / libdl 和动态链接器。所有 native 代码——包括 ART 自己——都跑在它之上。",
-    lives: ["bionic/libc/", "bionic/linker/"],
-  },
-  {
-    dir: "kernel/",
-    role: "内核源码",
-    stage: "05",
-    detail: "通用内核源码树与各平台的 build config；Binder、ashmem、ion/dma-heaps 等 Android 特有驱动值得单独研读。",
-    lives: ["kernel/common/", "kernel/build.config", "kernel/tests/"],
-  },
-  {
-    dir: "hardware/",
-    role: "HAL 硬件抽象",
-    stage: "04",
-    detail: "HIDL / AIDL 接口定义与参考实现，Project Treble 划下的那条边界线：框架更新不再强迫厂商重写 HAL。",
-    lives: ["hardware/interfaces/", "hardware/libhardware/"],
-  },
-  {
-    dir: "build/",
-    role: "构建系统",
-    stage: "06",
-    detail: "编译入口：source build/envsetup.sh 注入 lunch 与 m；Soong（Blueprint→ninja）与遗留 Make 双轨并存。",
-    lives: ["build/envsetup.sh", "build/soong/", "build/make/core/"],
-  },
-  {
-    dir: "bootable/",
-    role: "引导与恢复",
-    stage: "02",
-    detail: "bootloader 相关代码与 recovery：OTA 升级包的安装逻辑、A/B 分区切换都能在这里找到。",
-    lives: ["bootable/recovery/", "bootable/libbootloader/"],
-  },
-  {
-    dir: "packages/",
-    role: "系统应用",
-    stage: "03",
-    detail: "自带源码的系统应用：Settings、Launcher3、SystemUI……是练习「改一行、编一次、看效果」的最佳沙盘。",
-    lives: ["packages/apps/Settings/", "packages/apps/Launcher3/"],
-  },
-  {
-    dir: "device/",
-    role: "设备配置",
-    stage: "06",
-    detail: "每款设备的 BoardConfig 与产品 makefile。generic/ 与 cuttlefish 是最干净的学习样本，Pixel 系列可对照真机。",
-    lives: ["device/google/cuttlefish/", "device/generic/"],
-  },
-  {
-    dir: "external/",
-    role: "第三方开源库",
-    stage: "01",
-    detail: "随 AOSP 一同编译的数百个开源库：skia 画图形、boringssl 管加密、protobuf 传数据，版本都被钉死保证可复现。",
-    lives: ["external/skia/", "external/boringssl/", "external/zlib/"],
-  },
-  {
-    dir: "prebuilts/",
-    role: "预编译工具链",
-    stage: "01",
-    detail: "clang、JDK、Go 等按平台预编译好的工具链，保证任何机器上构建结果一致，不依赖外部环境。",
-    lives: ["prebuilts/clang/host/", "prebuilts/jdk/"],
-  },
-  {
-    dir: "cts/",
-    role: "兼容性测试",
-    stage: "06",
-    detail: "Compatibility Test Suite——决定一台设备「能不能叫 Android」的考卷，也是验证自定义修改没破坏语义的标尺。",
-    lives: ["cts/tests/", "cts/tools/"],
-  },
-  {
-    dir: "vendor/",
-    role: "厂商私有",
-    stage: "06",
-    detail: "厂商闭源实现通常落在这里；刷入工厂镜像后才会出现，定制 ROM 时经常要和它打交道。",
-    lives: ["vendor/<oem>/proprietary/"],
-  },
+  { dir: "frameworks/", role: "⭐ 框架层", hot: true, stage: "03", detail: "整个系统的心脏：AMS / WMS / PMS 等系统服务运行在 base/services，应用调用的 Java API 层在 base/core。读 AOSP 的多数时间都会停在这里。", lives: ["frameworks/base/services/", "frameworks/base/core/", "frameworks/native/"] },
+  { dir: "system/", role: "原生系统", stage: "02", detail: "C++ 世界的第一现场：init 进程、logd、vold、SELinux 策略。开机后内核拉起的第一个用户态进程就出自这里。", lives: ["system/core/init/", "system/logging/logd/", "system/sepolicy/"] },
+  { dir: "art/", role: "ART 运行时", stage: "05", detail: "5.0 起取代 Dalvik：dex2oat 做 AOT 编译，JIT + Profile 引导优化，GC 与线程模型都在这里实现。", lives: ["art/runtime/", "art/compiler/", "art/dex2oat/"] },
+  { dir: "bionic/", role: "C 库与链接器", stage: "05", detail: "Android 自研的 libc / libm / libdl 和动态链接器。所有 native 代码——包括 ART 自己——都跑在它之上。", lives: ["bionic/libc/", "bionic/linker/"] },
+  { dir: "kernel/", role: "内核源码", stage: "05", detail: "通用内核源码树与各平台的 build config；Binder、ashmem、ion/dma-heaps 等 Android 特有驱动值得单独研读。", lives: ["kernel/common/", "kernel/build.config", "kernel/tests/"] },
+  { dir: "hardware/", role: "HAL 硬件抽象", stage: "04", detail: "HIDL / AIDL 接口定义与参考实现，Project Treble 划下的那条边界线：框架更新不再强迫厂商重写 HAL。", lives: ["hardware/interfaces/", "hardware/libhardware/"] },
+  { dir: "build/", role: "构建系统", stage: "06", detail: "编译入口：source build/envsetup.sh 注入 lunch 与 m；Soong（Blueprint→ninja）与遗留 Make 双轨并存。", lives: ["build/envsetup.sh", "build/soong/", "build/make/core/"] },
+  { dir: "bootable/", role: "引导与恢复", stage: "02", detail: "bootloader 相关代码与 recovery：OTA 升级包的安装逻辑、A/B 分区切换都能在这里找到。", lives: ["bootable/recovery/", "bootable/libbootloader/"] },
+  { dir: "packages/", role: "系统应用", stage: "03", detail: "自带源码的系统应用：Settings、Launcher3、SystemUI……是练习「改一行、编一次、看效果」的最佳沙盘。", lives: ["packages/apps/Settings/", "packages/apps/Launcher3/"] },
+  { dir: "device/", role: "设备配置", stage: "06", detail: "每款设备的 BoardConfig 与产品 makefile。generic/ 与 cuttlefish 是最干净的学习样本，Pixel 系列可对照真机。", lives: ["device/google/cuttlefish/", "device/generic/"] },
+  { dir: "external/", role: "第三方开源库", stage: "01", detail: "随 AOSP 一同编译的数百个开源库：skia 画图形、boringssl 管加密、protobuf 传数据，版本都被钉死保证可复现。", lives: ["external/skia/", "external/boringssl/", "external/zlib/"] },
+  { dir: "prebuilts/", role: "预编译工具链", stage: "01", detail: "clang、JDK、Go 等按平台预编译好的工具链，保证任何机器上构建结果一致，不依赖外部环境。", lives: ["prebuilts/clang/host/", "prebuilts/jdk/"] },
+  { dir: "cts/", role: "兼容性测试", stage: "06", detail: "Compatibility Test Suite——决定一台设备「能不能叫 Android」的考卷，也是验证自定义修改没破坏语义的标尺。", lives: ["cts/tests/", "cts/tools/"] },
+  { dir: "vendor/", role: "厂商私有", stage: "06", detail: "厂商闭源实现通常落在这里；刷入工厂镜像后才会出现，定制 ROM 时经常要和它打交道。", lives: ["vendor/<oem>/proprietary/"] },
 ];
 
 const METHODS = [
-  {
-    tag: "首选",
-    tone: "green" as const,
-    name: "Android Code Search",
-    url: "https://cs.android.com",
-    host: "cs.android.com",
-    desc: "跨分支全文检索 + 符号跳转 + 引用查找。搜 ActivityManagerService 三秒定位源码，支持直接跳转到任意 Android 版本。",
-  },
-  {
-    tag: "查历史",
-    tone: "cyan" as const,
-    name: "Git 网页仓库",
-    url: "https://android.googlesource.com",
-    host: "android.googlesource.com",
-    desc: "按仓库浏览原始代码与完整 git 历史，适合回答「这行代码是哪个提交改的、为什么改」这类考古问题。",
-  },
-  {
-    tag: "深挖",
-    tone: "amber" as const,
-    name: "AIDEGen / Android Studio",
-    url: "https://source.android.com/docs/setup/develop/ide",
-    host: "source.android.com",
-    desc: "用 aidagen 从构建产物生成 IDE 工程，把 frameworks/base 拖进 Android Studio，断点单步跟读系统服务。",
-  },
+  { tag: "首选", tone: "green" as const, name: "Android Code Search", url: "https://cs.android.com", host: "cs.android.com", desc: "跨分支全文检索 + 符号跳转 + 引用查找。搜 ActivityManagerService 三秒定位源码，支持直接跳转到任意 Android 版本。" },
+  { tag: "查历史", tone: "cyan" as const, name: "Git 网页仓库", url: "https://android.googlesource.com", host: "android.googlesource.com", desc: "按仓库浏览原始代码与完整 git 历史，适合回答「这行代码是哪个提交改的、为什么改」这类考古问题。" },
+  { tag: "深挖", tone: "amber" as const, name: "AIDEGen / Android Studio", url: "https://source.android.com/docs/setup/develop/ide", host: "source.android.com", desc: "用 aidagen 从构建产物生成 IDE 工程，把 frameworks/base 拖进 Android Studio，断点单步跟读系统服务。" },
 ];
 
 const FAQS: Faq[] = [
-  {
-    q: "repo sync 中途失败、连接被重置怎么办？",
-    a: "直接重跑 repo sync -c -j4 即可，它是幂等的；个别仓库损坏时加 --force-sync。国内网络强烈建议把 -u 换成 TUNA / USTC 镜像，并设置 REPO_URL 指向镜像的 git-repo。",
-  },
-  {
-    q: "编译时 ninja 被 kill / 提示 out of memory？",
-    a: "链接阶段单进程就可能吃掉十几 GB 内存。降低并行度 m -j8，或加一条 16 GB 的 swap；预算允许就上 32 GB+ 内存，回报立竿见影。",
-  },
-  {
-    q: "磁盘占用为什么会爆？",
-    a: "全量历史克隆 + 编译产物轻松超过 300 GB。用 --depth=1 浅克隆省下约六成源码体积；清产物用 m installclean（只清 image）或 m clean（全清，慎用）。",
-  },
-  {
-    q: "lunch 之后找不到 emulator 命令？",
-    a: "emulator 由 lunch 环境注入，确认先 source build/envsetup.sh 再 lunch；Linux 上还需把用户加入 kvm 组才能硬件加速；Apple Silicon 请选 aosp_cf_arm64 等 arm64 目标。",
-  },
-  {
-    q: "想改的 Java 代码到底在哪？比如 AMS。",
-    a: "路径是 frameworks/base/services/core/java/com/android/server/am/。养成习惯：先在 cs.android.com 搜类名拿到路径，再回到本地树里用 rg 精确定位。",
-  },
+  { q: "repo sync 中途失败、连接被重置怎么办？", a: "直接重跑 repo sync -c -j4 即可，它是幂等的；个别仓库损坏时加 --force-sync。国内网络强烈建议把 -u 换成 TUNA / USTC 镜像，并设置 REPO_URL 指向镜像的 git-repo。" },
+  { q: "编译时 ninja 被 kill / 提示 out of memory？", a: "链接阶段单进程就可能吃掉十几 GB 内存。降低并行度 m -j8，或加一条 16 GB 的 swap；预算允许就上 32 GB+ 内存，回报立竿见影。" },
+  { q: "磁盘占用为什么会爆？", a: "全量历史克隆 + 编译产物轻松超过 300 GB。用 --depth=1 浅克隆省下约六成源码体积；清产物用 m installclean（只清 image）或 m clean（全清，慎用）。" },
+  { q: "lunch 之后找不到 emulator 命令？", a: "emulator 由 lunch 环境注入，确认先 source build/envsetup.sh 再 lunch；Linux 上还需把用户加入 kvm 组才能硬件加速；Apple Silicon 请选 aosp_cf_arm64 等 arm64 目标。" },
+  { q: "想改的 Java 代码到底在哪？比如 AMS。", a: "路径是 frameworks/base/services/core/java/com/android/server/am/。养成习惯：先在 cs.android.com 搜类名拿到路径，再回到本地树里用 rg 精确定位。" },
 ];
 
 const CHECKS: Check[] = [
@@ -210,8 +87,6 @@ const CHECKS: Check[] = [
   { id: "c5", text: "能默写源码树地图：说清每个顶层目录住着谁" },
   { id: "c6", text: "定位到 AMS 源码，加一行自定义日志并编译验证" },
 ];
-
-/* ================= directory explorer ================= */
 
 function DirExplorer() {
   const [sel, setSel] = useState(0);
@@ -225,9 +100,7 @@ function DirExplorer() {
               key={item.dir}
               onClick={() => setSel(i)}
               className={`w-full text-left px-4 py-2.5 flex items-center gap-2.5 border-b border-edge/50 last:border-0 transition-all duration-200 ${
-                sel === i
-                  ? "bg-droid/10 text-ink border-l-2 border-l-droid"
-                  : "text-dim hover:bg-pane hover:text-ink border-l-2 border-l-transparent"
+                sel === i ? "bg-droid/10 text-ink border-l-2 border-l-droid" : "text-dim hover:bg-pane hover:text-ink border-l-2 border-l-transparent"
               }`}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className={sel === i ? "text-droid" : "text-faint"}>
@@ -242,28 +115,19 @@ function DirExplorer() {
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono text-[15px] text-droid">{d.dir}</span>
             <span className="text-[13px] text-ink font-medium">{d.role}</span>
-            <span className="ml-auto font-mono text-[10.5px] px-2 py-0.5 rounded border border-edge text-faint">
-              主修于阶段 {d.stage}
-            </span>
+            <span className="ml-auto font-mono text-[10.5px] px-2 py-0.5 rounded border border-edge text-faint">主修于阶段 {d.stage}</span>
           </div>
           <p className="mt-3.5 text-[13.5px] leading-[1.9] text-dim">{d.detail}</p>
           <p className="mt-5 font-mono text-[10.5px] tracking-[0.22em] text-faint uppercase">这里住着</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {d.lives.map((l) => (
-              <code key={l} className="font-mono text-[12px] px-2.5 py-1 rounded bg-abyss border border-edge text-cyan/90">
-                {l}
-              </code>
+              <code key={l} className="font-mono text-[12px] px-2.5 py-1 rounded bg-abyss border border-edge text-cyan/90">{l}</code>
             ))}
           </div>
           <div className="mt-auto pt-5">
             <div className="flex gap-1.5">
               {DIRS.map((_, i) => (
-                <button
-                  key={i}
-                  aria-label={`查看 ${DIRS[i].dir}`}
-                  onClick={() => setSel(i)}
-                  className={`h-1 flex-1 rounded-full transition-all duration-300 ${i === sel ? "bg-droid" : "bg-edge hover:bg-edge2"}`}
-                />
+                <button key={i} aria-label={`查看 ${DIRS[i].dir}`} onClick={() => setSel(i)} className={`h-1 flex-1 rounded-full transition-all duration-300 ${i === sel ? "bg-droid" : "bg-edge hover:bg-edge2"}`} />
               ))}
             </div>
           </div>
@@ -273,19 +137,7 @@ function DirExplorer() {
   );
 }
 
-/* ================= lesson 01 ================= */
-
-export function Lesson01({
-  onClose,
-  onNavigate,
-  prev,
-  next,
-}: {
-  onClose: () => void;
-  onNavigate?: (id: string) => void;
-  prev?: import("./data").Stage;
-  next?: import("./data").Stage;
-}) {
+export function Lesson01({ onClose, onNavigate, prev, next }: { onClose: () => void; onNavigate?: (id: string) => void; prev?: Stage; next?: Stage }) {
   const stage = STAGES[0];
   return (
     <LessonShell
@@ -308,7 +160,6 @@ export function Lesson01({
     >
       {({ checks, toggle }) => (
         <>
-          {/* 1.1 objectives */}
           <section id="l1-objectives" className="scroll-mt-10">
             <SectionHead no="1.1" title="学习目标" />
             <p className="text-[14px] leading-[1.9] text-dim mb-6">
@@ -328,30 +179,22 @@ export function Lesson01({
             </div>
           </section>
 
-          {/* 1.2 requirements */}
           <section id="l1-requirements" className="scroll-mt-10">
             <SectionHead no="1.2" title="硬件与系统要求" />
-            <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              AOSP 官方只支持 Linux 构建（macOS 可编部分目标）。下面是一张「能编过」与「编得爽」的分界线：
-            </p>
+            <p className="text-[14px] leading-[1.9] text-dim mb-6">AOSP 官方只支持 Linux 构建（macOS 可编部分目标）。下面是一张「能编过」与「编得爽」的分界线：</p>
             <SpecTable head={["项目", "最低门槛", "推荐配置"]} rows={SPEC_ROWS} />
             <div className="mt-5 space-y-4">
               <Callout tone="warn" title="Windows 与 macOS 用户">
-                Windows 请走 WSL2（Ubuntu 22.04）或虚拟机，直接在 NTFS 上构建会遇到符号链接与权限问题；Apple Silicon 可编译
-                aosp_cf_arm64 等目标，但 x86 模拟器不可用。
+                Windows 请走 WSL2（Ubuntu 22.04）或虚拟机，直接在 NTFS 上构建会遇到符号链接与权限问题；Apple Silicon 可编译 aosp_cf_arm64 等目标，但 x86 模拟器不可用。
               </Callout>
-              <Callout tone="tip" title="一块好 SSD 是最值的投资">
-                全量构建是数万个文件的读写风暴，NVMe 与机械盘的差距可以是从 3 小时到 40 分钟。
-              </Callout>
+              <Callout tone="tip" title="一块好 SSD 是最值的投资">全量构建是数万个文件的读写风暴，NVMe 与机械盘的差距可以是从 3 小时到 40 分钟。</Callout>
             </div>
           </section>
 
-          {/* 1.3 toolchain */}
           <section id="l1-toolchain" className="scroll-mt-10">
             <SectionHead no="1.3" title="工具链安装" />
             <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              第一步装齐编译依赖与 <span className="font-mono text-[13px] text-cyan">repo</span> —— 它读取一份 manifest
-              XML，把 1300 多个 git 仓库按正确分支摆到正确位置，是管理 AOSP 源码树的唯一入口。
+              第一步装齐编译依赖与 <span className="font-mono text-[13px] text-cyan">repo</span> —— 它读取一份 manifest XML，把 1300 多个 git 仓库按正确分支摆到正确位置，是管理 AOSP 源码树的唯一入口。
             </p>
             <div className="space-y-5">
               <CodeBlock
@@ -366,12 +209,10 @@ export function Lesson01({
             </div>
           </section>
 
-          {/* 1.4 sync */}
           <section id="l1-sync" className="scroll-mt-10">
             <SectionHead no="1.4" title="同步源码树" />
             <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              选一个分支初始化 manifest，然后全量同步。<span className="text-ink font-medium">--depth=1 浅克隆</span>
-              能省下约六成体积，等真正需要查历史时再 repo sync 补全。
+              选一个分支初始化 manifest，然后全量同步。<span className="text-ink font-medium">--depth=1 浅克隆</span>能省下约六成体积，等真正需要查历史时再 repo sync 补全。
             </p>
             <CodeBlock
               title="terminal · 初始化并同步（约 100 GB，留足时间）"
@@ -380,13 +221,11 @@ export function Lesson01({
             />
             <div className="mt-5">
               <Callout tone="warn" title="磁盘预警">
-                源码约 100 GB，编译产物还会再吃 100~150 GB。开工前先 <span className="font-mono text-[12.5px] text-amber">df -h</span>{" "}
-                确认剩余空间 ≥ 300 GB，否则大概率在 ninja 90% 时功亏一篑。
+                源码约 100 GB，编译产物还会再吃 100~150 GB。开工前先 <span className="font-mono text-[12.5px] text-amber">df -h</span> 确认剩余空间 ≥ 300 GB，否则大概率在 ninja 90% 时功亏一篑。
               </Callout>
             </div>
           </section>
 
-          {/* 1.5 first build */}
           <section id="l1-build" className="scroll-mt-10">
             <SectionHead no="1.5" title="第一次完整构建" />
             <p className="text-[14px] leading-[1.9] text-dim mb-6">
@@ -417,39 +256,24 @@ export function Lesson01({
                 </div>
               </div>
               <Callout tone="tip" title="用 ccache 把第二次构建压到几十分钟">
-                安装 ccache 后设置 <span className="font-mono text-[12.5px] text-droid">export CCACHE_DIR=~/.ccache && ccache -M 50G</span>
-                ，之后增量构建与分支切换的速度会有数量级差异。
+                安装 ccache 后设置 <span className="font-mono text-[12.5px] text-droid">export CCACHE_DIR=~/.ccache && ccache -M 50G</span>，之后增量构建与分支切换的速度会有数量级差异。
               </Callout>
             </div>
           </section>
 
-          {/* 1.6 tree */}
           <section id="l1-tree" className="scroll-mt-10">
             <SectionHead no="1.6" title="源码树全景导览" />
-            <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              点开每个顶层目录，弄清「这里住着谁」。标签上的阶段编号，就是你以后回来深挖它的时机。
-            </p>
+            <p className="text-[14px] leading-[1.9] text-dim mb-6">点开每个顶层目录，弄清「这里住着谁」。标签上的阶段编号，就是你以后回来深挖它的时机。</p>
             <DirExplorer />
           </section>
 
-          {/* 1.7 reading */}
           <section id="l1-reading" className="scroll-mt-10">
             <SectionHead no="1.7" title="读码方法论" />
-            <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              读 AOSP 不靠蛮力，靠工具链。三种姿势覆盖从「快速定位」到「单步跟读」的全部场景：
-            </p>
+            <p className="text-[14px] leading-[1.9] text-dim mb-6">读 AOSP 不靠蛮力，靠工具链。三种姿势覆盖从「快速定位」到「单步跟读」的全部场景：</p>
             <div className="space-y-3.5">
               {METHODS.map((m, i) => (
-                <a
-                  key={m.name}
-                  href={m.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-start gap-5 rounded-lg border border-edge bg-pane p-5 transition-all duration-300 hover:border-droid/40 hover:-translate-y-[2px] hover:shadow-[0_16px_40px_-18px_rgba(0,0,0,0.8)]"
-                >
-                  <span className="font-display font-bold text-3xl text-edge2 group-hover:text-droid transition-colors duration-300 leading-none mt-0.5">
-                    {i + 1}
-                  </span>
+                <a key={m.name} href={m.url} target="_blank" rel="noreferrer" className="group flex items-start gap-5 rounded-lg border border-edge bg-pane p-5 transition-all duration-300 hover:border-droid/40 hover:-translate-y-[2px] hover:shadow-[0_16px_40px_-18px_rgba(0,0,0,0.8)]">
+                  <span className="font-display font-bold text-3xl text-edge2 group-hover:text-droid transition-colors duration-300 leading-none mt-0.5">{i + 1}</span>
                   <span className="flex-1 min-w-0">
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="font-display font-bold text-[15.5px] text-ink">{m.name}</span>
@@ -463,33 +287,20 @@ export function Lesson01({
             </div>
             <div className="mt-5">
               <Callout tone="note" title="黄金动线：搜 → 读 → 验">
-                在 Code Search 定位类与调用链 → 回到本地树用 <span className="font-mono text-[12.5px] text-cyan">rg</span>{" "}
-                精读上下文 → 加一行日志重新编译，用 logcat 验证猜想。闭环一次，胜过泛读十遍。
+                在 Code Search 定位类与调用链 → 回到本地树用 <span className="font-mono text-[12.5px] text-cyan">rg</span> 精读上下文 → 加一行日志重新编译，用 logcat 验证猜想。闭环一次，胜过泛读十遍。
               </Callout>
             </div>
           </section>
 
-          {/* 1.8 checklist */}
           <section id="l1-checklist" className="scroll-mt-10">
             <SectionHead no="1.8" title="阶段验收清单" />
-            <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              六项全部点亮才算通关本章，进度会自动保存在浏览器里——右上角的圆环同步为你计数。
-            </p>
-            <Checklist
-              items={CHECKS}
-              state={checks}
-              toggle={toggle}
-              milestone="M-01"
-              completeMsg="阶段 01 通关。地图已到手——下一站沿启动流程走进系统内部。"
-            />
+            <p className="text-[14px] leading-[1.9] text-dim mb-6">六项全部点亮才算通关本章，进度会自动保存在浏览器里——右上角的圆环同步为你计数。</p>
+            <Checklist items={CHECKS} state={checks} toggle={toggle} milestone="M-01" completeMsg="阶段 01 通关。地图已到手——下一站沿启动流程走进系统内部。" />
           </section>
 
-          {/* 1.9 faq */}
           <section id="l1-faq" className="scroll-mt-10">
             <SectionHead no="1.9" title="常见坑与排障" />
-            <p className="text-[14px] leading-[1.9] text-dim mb-6">
-              这些坑每一届学习者都会踩。先读一遍，能省下十几个小时的排查时间：
-            </p>
+            <p className="text-[14px] leading-[1.9] text-dim mb-6">这些坑每一届学习者都会踩。先读一遍，能省下十几个小时的排查时间：</p>
             <FaqList faqs={FAQS} />
           </section>
         </>
