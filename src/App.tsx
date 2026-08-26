@@ -9,6 +9,7 @@ import { Specials } from "./components/Specials";
 import { ProgressQuiz } from "./components/ProgressQuiz";
 import { GlossaryResources } from "./components/GlossaryResources";
 import { RepoPage } from "./components/RepoPage";
+import { FlaggingPage } from "./components/FlaggingPage";
 
 export default function App() {
   const route = useHashRoute();
@@ -34,6 +35,16 @@ export default function App() {
       <>
         <ScrollProgress />
         <RepoPage />
+        <Footer />
+      </>
+    );
+  }
+
+  if (route === "flagging") {
+    return (
+      <>
+        <ScrollProgress />
+        <FlaggingPage />
         <Footer />
       </>
     );

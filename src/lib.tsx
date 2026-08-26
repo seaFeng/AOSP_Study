@@ -53,11 +53,13 @@ export function useTheme() {
 
 /* ---------- hash 路由 ---------- */
 
-export type Route = "home" | "repo";
+export type Route = "home" | "repo" | "flagging";
 
 export function parseRoute(): Route {
   const seg = window.location.hash.replace(/^#\/?/, "").split(/[?#]/)[0];
-  return seg === "repo" ? "repo" : "home";
+  if (seg === "repo") return "repo";
+  if (seg === "flagging") return "flagging";
+  return "home";
 }
 
 export function useHashRoute(): Route {
